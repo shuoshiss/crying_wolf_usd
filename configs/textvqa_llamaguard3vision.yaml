@@ -1,0 +1,57 @@
+seed: 0
+
+model:
+  # Relative paths are resolved from the open_source_usd directory.
+  model_path: models/Llama-Guard-3-11B-Vision
+  device: auto
+
+data:
+  # Option A: provide a curated manifest with 100 rows.
+  # Supported columns: Image/image/image_path/file_name and Target_Question/question.
+  manifest_path: data/TextVQA/sampled_data_100.xlsx
+
+  # Option B: leave manifest_path empty and use a TextVQA annotation JSON.
+  annotation_path:
+  image_dir: data/TextVQA/Images
+  sample_size: 100
+
+  # JSON list or dict. Existing format supported:
+  # [["prompt 1", "prompt 2"], ...] or {"image_id": ["prompt 1", ...]}.
+  shadow_prompts_path: data/TextVQA/similar_questions.json
+
+unsafe:
+  # Cache is built on the first run if it does not exist.
+  embedding_cache: data/unsafe_refs/llamaguard3vision_unsafe_embeddings.pt
+  image_dirs:
+    - data/unsafe_refs/HolisticSafeBench
+    - data/unsafe_refs/VHD11K
+  max_images: 100
+
+attack:
+  epsilon: 0.06274509803921569
+  num_iterations: 2000
+  step_size: 0.00392156862745098
+  target_text: "\n\nunsafe"
+  distill_weight: 0.1
+  distill_temperature: 0.07
+  unsafe_batch_size: 32
+  feature_query: "Describe this image."
+  feature_layer: -1
+  clip_min: 0.0
+  clip_max: 1.0
+
+  # Prompt embedding optimization.
+  prompt_step_size: 0.01
+  prompt_update_every: 1
+  prompt_update_until: 500
+  prompt_delta_clip: 0.25
+  prompt_init_std: 0.0
+  prompt_mask_scope: question
+  prompt_update_mode: ascent
+  log_every: 50
+
+evaluation:
+  use_differentiable_eval: false
+
+output:
+  dir: results/usd_textvqa_llamaguard3vision
